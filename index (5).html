@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sad to Happy - A Game of Kindness</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .app-container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .screen {
+            display: none;
+            flex: 1;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Character Creation Screen */
+        .character-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .character-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .character-preview {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f5e6ff 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            position: relative;
+            border: 3px solid #c7d2fe;
+        }
+
+        .sparkle {
+            position: absolute;
+            animation: sparkle 1.5s ease-in-out infinite;
+            font-size: 1.5rem;
+        }
+
+        .char-emoji {
+            font-size: 100px;
+            margin: 1rem 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .char-emotion {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #d946ef;
+            margin-top: 1rem;
+        }
+
+        .design-section {
+            margin-bottom: 2rem;
+        }
+
+        .design-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .option-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 500px) {
+            .option-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .option:hover {
+            border-color: var(--primary);
+            background: #f0f4ff;
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border-color: var(--secondary);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        /* Buttons */
+        button {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: #f0f4ff;
+        }
+
+        .btn-small {
+            padding: 0.75rem 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        /* Game Screen */
+        .game-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #e0e7ff 0%, #f5e6ff 100%);
+            padding: 2rem;
+            border-radius: 16px;
+            border: 2px solid #c7d2fe;
+        }
+
+        .weather-emoji {
+            font-size: 60px;
+            margin-bottom: 1rem;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        .character-name {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .character-mood {
+            font-size: 1.2rem;
+            color: #64748b;
+        }
+
+        .progress-section {
+            margin-bottom: 2rem;
+        }
+
+        .progress-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+            transition: width 0.5s ease;
+            width: 10%;
+        }
+
+        .locations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 600px) {
+            .locations-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .location-card {
+            background: white;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .location-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .location-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            transition: transform 0.3s ease;
+        }
+
+        .location-card:hover .location-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .location-name {
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .location-bonus {
+            font-size: 0.9rem;
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .badges-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #f0fdf4;
+            border-radius: 16px;
+            border: 2px solid #bbf7d0;
+        }
+
+        .badges-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .badges-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .badge {
+            background: white;
+            border: 2px solid var(--success);
+            color: var(--success);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Mini Game Screen */
+        .minigame-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .minigame-title {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .game-area {
+            background: linear-gradient(135deg, #e0e7ff 0%, #f5e6ff 100%);
+            border-radius: 20px;
+            padding: 2rem;
+            border: 3px solid #c7d2fe;
+            margin-bottom: 2rem;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .garden-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .garden-spot {
+            background: #dbeafe;
+            border: 2px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .garden-spot:hover {
+            transform: scale(1.05);
+            border-color: var(--success);
+        }
+
+        .garden-spot.planted {
+            background: #dcfce7;
+            border-color: var(--success);
+        }
+
+        .garden-flower {
+            font-size: 3rem;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .kind-words {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .word-button {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .word-button:hover {
+            transform: scale(1.05);
+        }
+
+        .word-button:active {
+            transform: scale(0.95);
+        }
+
+        .build-blocks {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+
+        .block {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            color: white;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .block:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .tower {
+            font-size: 2rem;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 0.25rem;
+        }
+
+        .tower-block {
+            font-size: 1.5rem;
+            animation: bounce 0.5s ease-in-out;
+        }
+
+        .animals-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .animal-slot {
+            background: white;
+            border: 3px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 3rem;
+        }
+
+        .animal-slot:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .animal-slot.petted {
+            background: #fef3c7;
+            border-color: var(--warning);
+            animation: pulse 0.5s ease-out;
+        }
+
+        /* Win Screen */
+        .win-container {
+            text-align: center;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .win-emoji {
+            font-size: 120px;
+            margin-bottom: 1rem;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        .win-message {
+            font-size: 1.3rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .win-rainbow {
+            width: 100%;
+            height: 40px;
+            background: linear-gradient(90deg, #ef4444, #f97316, #eab308, #84cc16, #10b981, #06b6d4, #0ea5e9, #6366f1, #8b5cf6);
+            border-radius: 12px;
+            margin-bottom: 2rem;
+        }
+
+        .voice-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-button:active {
+            transform: scale(0.95);
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            h2 {
+                font-size: 1.3rem;
+            }
+
+            .app-container {
+                border-radius: 16px;
+                min-height: calc(100vh - 2rem);
+            }
+
+            .screen {
+                padding: 1.5rem;
+            }
+
+            .character-preview {
+                min-height: 250px;
+            }
+
+            .char-emoji {
+                font-size: 70px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Character Creation Screen -->
+        <div class="screen active" id="creationScreen">
+            <h1>✨ Sad to Happy ✨</h1>
+            <p class="subtitle">Help a sad friend find their happiness!</p>
+
+            <div class="character-container">
+                <div>
+                    <div class="character-preview">
+                        <div class="sparkle" style="top: 20px; left: 20px; animation-delay: 0s;">✨</div>
+                        <div class="sparkle" style="top: 30px; right: 30px; animation-delay: 0.3s;">✨</div>
+                        <div class="sparkle" style="bottom: 40px; right: 20px; animation-delay: 0.6s;">✨</div>
+                        <div class="char-emoji" id="previewEmoji">😢</div>
+                        <div class="char-emotion" id="previewMood">Feeling so sad...</div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="design-section">
+                        <div class="design-label">👥 What kind of friend?</div>
+                        <div class="option-grid">
+                            <div class="option selected" data-char="kid" onclick="selectCharacter(this, 'kid')">👧 Person</div>
+                            <div class="option" data-char="animal" onclick="selectCharacter(this, 'animal')">🐰 Animal</div>
+                            <div class="option" data-char="magical" onclick="selectCharacter(this, 'magical')">🧚 Magical</div>
+                            <div class="option" data-char="robot" onclick="selectCharacter(this, 'robot')">🤖 Robot</div>
+                        </div>
+                    </div>
+
+                    <div class="design-section">
+                        <div class="design-label">👗 Choose their style!</div>
+                        <div class="option-grid">
+                            <div class="option selected" data-style="happy" onclick="selectStyle(this, 'happy')">😊 Happy</div>
+                            <div class="option" data-style="cool" onclick="selectStyle(this, 'cool')">😎 Cool</div>
+                            <div class="option" data-style="funny" onclick="selectStyle(this, 'funny')">😄 Funny</div>
+                            <div class="option" data-style="kind" onclick="selectStyle(this, 'kind')">💗 Kind</div>
+                        </div>
+                    </div>
+
+                    <div class="design-section">
+                        <div class="design-label">✍️ What's their name?</div>
+                        <input type="text" id="characterName" placeholder="e.g., Luna, Alex, Buddy..." maxlength="20">
+                    </div>
+
+                    <button class="btn-primary" onclick="startGame()">
+                        Start Helping! 💚
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div class="screen" id="gameScreen">
+            <div class="game-header">
+                <div class="weather-emoji" id="weatherEmoji">🌧️</div>
+                <div class="character-name" id="gameName">Buddy</div>
+                <div class="character-mood" id="gameMood">is feeling very sad...</div>
+            </div>
+
+            <div class="progress-section">
+                <div class="progress-label">
+                    <span>Happiness Level</span>
+                    <span id="happinessPercent">10</span>%
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 10%;"></div>
+                </div>
+            </div>
+
+            <h2>What should we do?</h2>
+            <div class="locations-grid">
+                <div class="location-card" onclick="startMinigame('help')">
+                    <div class="location-icon">🤝</div>
+                    <div class="location-name">Help a Friend</div>
+                    <div class="location-bonus">+20%</div>
+                </div>
+                <div class="location-card" onclick="startMinigame('garden')">
+                    <div class="location-icon">🌻</div>
+                    <div class="location-name">Garden</div>
+                    <div class="location-bonus">+20%</div>
+                </div>
+                <div class="location-card" onclick="startMinigame('build')">
+                    <div class="location-icon">🏗️</div>
+                    <div class="location-name">Build</div>
+                    <div class="location-bonus">+20%</div>
+                </div>
+                <div class="location-card" onclick="startMinigame('pet')">
+                    <div class="location-icon">🐾</div>
+                    <div class="location-name">Pet Animals</div>
+                    <div class="location-bonus">+20%</div>
+                </div>
+                <div class="location-card" onclick="startMinigame('kindwords')">
+                    <div class="location-icon">💬</div>
+                    <div class="location-name">Kind Words</div>
+                    <div class="location-bonus">+25%</div>
+                </div>
+                <div class="location-card" onclick="startMinigame('explore')">
+                    <div class="location-icon">🌈</div>
+                    <div class="location-name">Explore</div>
+                    <div class="location-bonus">+15%</div>
+                </div>
+            </div>
+
+            <div class="badges-container" id="badgesContainer" style="display: none;">
+                <div class="badges-title">🏆 Achievements Unlocked</div>
+                <div class="badges-list" id="badgesList"></div>
+            </div>
+        </div>
+
+        <!-- Minigame Screens -->
+        <!-- Helping Game -->
+        <div class="screen" id="helpGameScreen">
+            <button class="btn-secondary btn-small" onclick="backToGame()">&larr; Back</button>
+            <h2 id="helpTitle" class="minigame-title">Help Someone in Need</h2>
+            <div class="minigame-container">
+                <div class="game-area">
+                    <p style="text-align: center; margin-bottom: 2rem;">Click the sad faces to help them!</p>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; width: 100%; max-width: 400px;">
+                        <div style="font-size: 3rem; cursor: pointer; transition: all 0.3s; text-align: center;" class="help-face" onclick="helpPerson(this)">😢</div>
+                        <div style="font-size: 3rem; cursor: pointer; transition: all 0.3s; text-align: center;" class="help-face" onclick="helpPerson(this)">😢</div>
+                        <div style="font-size: 3rem; cursor: pointer; transition: all 0.3s; text-align: center;" class="help-face" onclick="helpPerson(this)">😢</div>
+                        <div style="font-size: 3rem; cursor: pointer; transition: all 0.3s; text-align: center;" class="help-face" onclick="helpPerson(this)">😢</div>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="completeMinigame('help')">Done Helping! ✨</button>
+            </div>
+        </div>
+
+        <!-- Garden Game -->
+        <div class="screen" id="gardenGameScreen">
+            <button class="btn-secondary btn-small" onclick="backToGame()">&larr; Back</button>
+            <h2 id="gardenTitle" class="minigame-title">Plant a Beautiful Garden</h2>
+            <div class="minigame-container">
+                <div class="game-area">
+                    <p style="text-align: center; margin-bottom: 2rem;">Click the dirt to plant flowers!</p>
+                    <div class="garden-container">
+                        <div class="garden-spot" onclick="plantFlower(this)">
+                            <div style="font-size: 2rem;">🌱</div>
+                        </div>
+                        <div class="garden-spot" onclick="plantFlower(this)">
+                            <div style="font-size: 2rem;">🌱</div>
+                        </div>
+                        <div class="garden-spot" onclick="plantFlower(this)">
+                            <div style="font-size: 2rem;">🌱</div>
+                        </div>
+                        <div class="garden-spot" onclick="plantFlower(this)">
+                            <div style="font-size: 2rem;">🌱</div>
+                        </div>
+                        <div class="garden-spot" onclick="plantFlower(this)">
+                            <div style="font-size: 2rem;">🌱</div>
+                        </div>
+                        <div class="garden-spot" onclick="plantFlower(this)">
+                            <div style="font-size: 2rem;">🌱</div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="completeMinigame('garden')">Finished Gardening! 🌻</button>
+            </div>
+        </div>
+
+        <!-- Build Game -->
+        <div class="screen" id="buildGameScreen">
+            <button class="btn-secondary btn-small" onclick="backToGame()">&larr; Back</button>
+            <h2 id="buildTitle" class="minigame-title">Build Something Amazing</h2>
+            <div class="minigame-container">
+                <div class="game-area">
+                    <p style="text-align: center; margin-bottom: 1rem;">Click blocks to build a tall tower!</p>
+                    <div class="build-blocks">
+                        <button class="block" onclick="addBlock('🟥')">🟥</button>
+                        <button class="block" onclick="addBlock('🟦')">🟦</button>
+                        <button class="block" onclick="addBlock('🟨')">🟨</button>
+                        <button class="block" onclick="addBlock('🟩')">🟩</button>
+                    </div>
+                    <div class="tower" id="tower"></div>
+                </div>
+                <button class="btn-primary" onclick="completeMinigame('build')">Tower Complete! 🏗️</button>
+            </div>
+        </div>
+
+        <!-- Pet Animals Game -->
+        <div class="screen" id="petGameScreen">
+            <button class="btn-secondary btn-small" onclick="backToGame()">&larr; Back</button>
+            <h2 id="petTitle" class="minigame-title">Play with Friendly Animals</h2>
+            <div class="minigame-container">
+                <div class="game-area">
+                    <p style="text-align: center; margin-bottom: 2rem;">Click the animals to pet them!</p>
+                    <div class="animals-container">
+                        <div class="animal-slot" onclick="petAnimal(this)">🐶</div>
+                        <div class="animal-slot" onclick="petAnimal(this)">🐱</div>
+                        <div class="animal-slot" onclick="petAnimal(this)">🐰</div>
+                        <div class="animal-slot" onclick="petAnimal(this)">🦋</div>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="completeMinigame('pet')">All Pet! 🐾</button>
+            </div>
+        </div>
+
+        <!-- Kind Words Game -->
+        <div class="screen" id="kindwordsGameScreen">
+            <button class="btn-secondary btn-small" onclick="backToGame()">&larr; Back</button>
+            <h2 id="kindwordsTitle" class="minigame-title">Say Something Kind</h2>
+            <div class="minigame-container">
+                <div class="game-area">
+                    <p style="text-align: center; margin-bottom: 2rem;">Click words to make them smile!</p>
+                    <div class="kind-words">
+                        <button class="word-button" onclick="sayKindWord(this, 'You are awesome!')">You are awesome! 🌟</button>
+                        <button class="word-button" onclick="sayKindWord(this, 'You are special!')">You are special! 💫</button>
+                        <button class="word-button" onclick="sayKindWord(this, 'You are brave!')">You are brave! 💪</button>
+                        <button class="word-button" onclick="sayKindWord(this, 'You are loved!')">You are loved! 💗</button>
+                    </div>
+                    <div style="font-size: 2rem; margin-top: 2rem; min-height: 40px;" id="wordResponse"></div>
+                </div>
+                <button class="btn-primary" onclick="completeMinigame('kindwords')">Words Shared! 💬</button>
+            </div>
+        </div>
+
+        <!-- Explore Game -->
+        <div class="screen" id="exploreGameScreen">
+            <button class="btn-secondary btn-small" onclick="backToGame()">&larr; Back</button>
+            <h2 id="exploreTitle" class="minigame-title">Explore & Discover</h2>
+            <div class="minigame-container">
+                <div class="game-area">
+                    <p style="text-align: center; margin-bottom: 2rem;">Click to find hidden surprises!</p>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; width: 100%; max-width: 300px;">
+                        <div style="font-size: 3rem; cursor: pointer; padding: 1rem; background: #f0e7ff; border-radius: 12px; text-align: center;" class="explore-box" onclick="findTreasure(this)">❓</div>
+                        <div style="font-size: 3rem; cursor: pointer; padding: 1rem; background: #f0e7ff; border-radius: 12px; text-align: center;" class="explore-box" onclick="findTreasure(this)">❓</div>
+                        <div style="font-size: 3rem; cursor: pointer; padding: 1rem; background: #f0e7ff; border-radius: 12px; text-align: center;" class="explore-box" onclick="findTreasure(this)">❓</div>
+                        <div style="font-size: 3rem; cursor: pointer; padding: 1rem; background: #f0e7ff; border-radius: 12px; text-align: center;" class="explore-box" onclick="findTreasure(this)">❓</div>
+                        <div style="font-size: 3rem; cursor: pointer; padding: 1rem; background: #f0e7ff; border-radius: 12px; text-align: center;" class="explore-box" onclick="findTreasure(this)">❓</div>
+                        <div style="font-size: 3rem; cursor: pointer; padding: 1rem; background: #f0e7ff; border-radius: 12px; text-align: center;" class="explore-box" onclick="findTreasure(this)">❓</div>
+                    </div>
+                </div>
+                <button class="btn-primary" onclick="completeMinigame('explore')">All Found! 🌈</button>
+            </div>
+        </div>
+
+        <!-- Win Screen -->
+        <div class="screen" id="winScreen">
+            <div class="win-container">
+                <div class="win-emoji" id="finalEmoji">😊</div>
+                <h1 style="margin-bottom: 1rem;">You Did It! 🎉</h1>
+                <p id="winCharName" style="font-size: 1.2rem; margin-bottom: 2rem;"></p>
+                <div class="win-rainbow"></div>
+                <p class="win-message">You turned sadness into joy with your kindness!</p>
+                <p class="win-message">The whole world changed... from rain to sunshine! ☀️</p>
+                <button class="btn-primary" onclick="resetGame()">Help Another Friend! 💚</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Button -->
+    <button class="voice-button" id="voiceButton" onclick="toggleVoice()" title="Mary Poppins narration">🔊</button>
+
+    <script>
+        const characterEmojis = {
+            kid: { happy: '😊', cool: '😎', funny: '😄', kind: '🥰' },
+            animal: { happy: '🐰', cool: '🐯', funny: '🐸', kind: '🐕' },
+            magical: { happy: '🧚', cool: '🧙', funny: '🧛', kind: '🦋' },
+            robot: { happy: '🤖', cool: '🦾', funny: '⚙️', kind: '💫' }
+        };
+
+        const moods = [
+            'is feeling very sad...',
+            'is a little sad...',
+            'is becoming hopeful...',
+            'is feeling much better!',
+            'is almost happy!',
+            'is HAPPY! 🎉'
+        ];
+
+        const weatherEmojis = ['🌧️', '🌦️', '⛅', '🌤️', '☀️', '🌈'];
+
+        let gameState = {
+            characterType: 'kid',
+            characterStyle: 'happy',
+            characterName: 'Buddy',
+            happiness: 10,
+            badges: [],
+            voiceEnabled: false,
+            currentMinigame: null
+        };
+
+        const synth = window.speechSynthesis;
+
+        function selectCharacter(el, type) {
+            document.querySelectorAll('[data-char]').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            gameState.characterType = type;
+            updatePreview();
+            speak(`You selected ${type}!`);
+        }
+
+        function selectStyle(el, style) {
+            document.querySelectorAll('[data-style]').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            gameState.characterStyle = style;
+            updatePreview();
+            speak(`${style} it is!`);
+        }
+
+        function updatePreview() {
+            const emoji = characterEmojis[gameState.characterType][gameState.characterStyle];
+            document.getElementById('previewEmoji').textContent = emoji;
+        }
+
+        function startGame() {
+            const name = document.getElementById('characterName').value.trim();
+            if (name) gameState.characterName = name;
+
+            document.getElementById('creationScreen').classList.remove('active');
+            document.getElementById('gameScreen').classList.add('active');
+            
+            updateGameDisplay();
+            speak(`Welcome to Sad to Happy! Let's help ${gameState.characterName} find happiness!`);
+        }
+
+        function updateGameDisplay() {
+            const emoji = characterEmojis[gameState.characterType][gameState.characterStyle];
+            document.getElementById('gameName').textContent = gameState.characterName;
+            
+            const moodIndex = Math.min(Math.floor((gameState.happiness / 20)), moods.length - 1);
+            document.getElementById('gameMood').textContent = moods[moodIndex];
+            
+            const weatherIndex = Math.min(Math.floor((gameState.happiness / 20)), weatherEmojis.length - 1);
+            document.getElementById('weatherEmoji').textContent = weatherEmojis[weatherIndex];
+            
+            document.getElementById('progressBar').style.width = gameState.happiness + '%';
+            document.getElementById('happinessPercent').textContent = gameState.happiness;
+
+            updateBadges();
+        }
+
+        function startMinigame(type) {
+            gameState.currentMinigame = type;
+            document.getElementById('gameScreen').classList.remove('active');
+            document.getElementById(type + 'GameScreen').classList.add('active');
+            
+            const titles = {
+                help: 'Help Someone in Need',
+                garden: 'Plant a Beautiful Garden',
+                build: 'Build Something Amazing',
+                pet: 'Play with Friendly Animals',
+                kindwords: 'Say Something Kind',
+                explore: 'Explore & Discover'
+            };
+            
+            speak(`Let's ${titles[type].toLowerCase()}!`);
+        }
+
+        function backToGame() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('gameScreen').classList.add('active');
+        }
+
+        function completeMinigame(type) {
+            const bonuses = {
+                help: 20,
+                garden: 20,
+                build: 20,
+                pet: 20,
+                kindwords: 25,
+                explore: 15
+            };
+
+            gameState.happiness = Math.min(100, gameState.happiness + bonuses[type]);
+            
+            if (!gameState.badges.includes(type)) {
+                gameState.badges.push(type);
+            }
+
+            updateGameDisplay();
+
+            if (gameState.happiness >= 100) {
+                winGame();
+            } else {
+                backToGame();
+                const responses = [
+                    `Wonderful! ${gameState.characterName} is getting happier!`,
+                    `Amazing job! You're making a difference!`,
+                    `Keep going! ${gameState.characterName} needs more help!`,
+                    `You're so kind! Let's help more!`
+                ];
+                speak(responses[Math.floor(Math.random() * responses.length)]);
+            }
+        }
+
+        // Minigame functions
+        function helpPerson(el) {
+            el.textContent = '😊';
+            el.style.pointerEvents = 'none';
+            el.style.opacity = '0.5';
+            speak('You helped someone!');
+        }
+
+        function plantFlower(el) {
+            if (!el.classList.contains('planted')) {
+                el.classList.add('planted');
+                const flowers = ['🌻', '🌹', '🌷', '🌸', '🌺'];
+                const flower = flowers[Math.floor(Math.random() * flowers.length)];
+                el.innerHTML = `<div class="garden-flower">${flower}</div>`;
+                speak('A beautiful flower grew!');
+            }
+        }
+
+        function addBlock(blockEmoji) {
+            const tower = document.getElementById('tower');
+            const newBlock = document.createElement('span');
+            newBlock.className = 'tower-block';
+            newBlock.textContent = blockEmoji;
+            tower.appendChild(newBlock);
+            speak('Block added!');
+        }
+
+        function petAnimal(el) {
+            el.classList.add('petted');
+            speak('The animal is happy!');
+            setTimeout(() => el.classList.remove('petted'), 500);
+        }
+
+        function sayKindWord(el, word) {
+            document.getElementById('wordResponse').textContent = '😊 ' + word;
+            speak(word);
+        }
+
+        function findTreasure(el) {
+            if (el.textContent === '❓') {
+                const treasures = ['💎', '🎁', '🌟', '💫', '🏆'];
+                el.textContent = treasures[Math.floor(Math.random() * treasures.length)];
+                el.style.pointerEvents = 'none';
+                speak('You found treasure!');
+            }
+        }
+
+        function updateBadges() {
+            const badgeNames = {
+                help: '🤝 Helped',
+                garden: '🌻 Gardened',
+                build: '🏗️ Built',
+                pet: '🐾 Petted',
+                kindwords: '💬 Kind Words',
+                explore: '🌈 Explored'
+            };
+
+            if (gameState.badges.length > 0) {
+                const badgeHtml = gameState.badges.map(b => `<div class="badge">${badgeNames[b]}</div>`).join('');
+                document.getElementById('badgesList').innerHTML = badgeHtml;
+                document.getElementById('badgesContainer').style.display = 'block';
+            }
+        }
+
+        function winGame() {
+            const emoji = characterEmojis[gameState.characterType][gameState.characterStyle];
+            document.getElementById('finalEmoji').textContent = emoji;
+            document.getElementById('winCharName').textContent = `${gameState.characterName} is now HAPPY! ✨`;
+            
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('winScreen').classList.add('active');
+            
+            speak(`Congratulations! You helped ${gameState.characterName} find happiness! The whole world changed from rain to sunshine!`);
+        }
+
+        function resetGame() {
+            gameState = {
+                characterType: 'kid',
+                characterStyle: 'happy',
+                characterName: 'Buddy',
+                happiness: 10,
+                badges: [],
+                voiceEnabled: gameState.voiceEnabled,
+                currentMinigame: null
+            };
+
+            document.querySelectorAll('[data-char]').forEach(e => e.classList.remove('selected'));
+            document.querySelectorAll('[data-char="kid"]').forEach(e => e.classList.add('selected'));
+            document.querySelectorAll('[data-style]').forEach(e => e.classList.remove('selected'));
+            document.querySelectorAll('[data-style="happy"]').forEach(e => e.classList.add('selected'));
+            document.getElementById('characterName').value = '';
+            document.getElementById('previewEmoji').textContent = '😢';
+
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('creationScreen').classList.add('active');
+
+            speak('Let\'s help another friend!');
+        }
+
+        function speak(text) {
+            if (!gameState.voiceEnabled) return;
+
+            synth.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+
+            // Get available voices and try to find one that sounds like Mary Poppins
+            const voices = synth.getVoices();
+            const femaleVoices = voices.filter(v => v.name.includes('Female') || v.name.includes('female'));
+            if (femaleVoices.length > 0) {
+                utterance.voice = femaleVoices[0];
+            }
+
+            synth.speak(utterance);
+        }
+
+        function toggleVoice() {
+            gameState.voiceEnabled = !gameState.voiceEnabled;
+            const button = document.getElementById('voiceButton');
+            button.style.opacity = gameState.voiceEnabled ? '1' : '0.5';
+            speak(gameState.voiceEnabled ? 'Voice narration enabled.' : '');
+        }
+
+        // Load voices when they become available
+        synth.onvoiceschanged = () => {
+            synth.getVoices();
+        };
+
+        updatePreview();
+    </script>
+</body>
+</html>
